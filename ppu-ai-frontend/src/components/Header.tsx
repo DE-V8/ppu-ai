@@ -1,6 +1,6 @@
 import { useWallet } from '@txnlab/use-wallet-react'
 
-export function Header() {
+export function Header({ balance = 0 }: { balance?: number }) {
   const { wallets, activeAddress, isReady } = useWallet()
 
   if (!isReady) return null
@@ -14,13 +14,20 @@ export function Header() {
           NexusAI
         </h1>
         <span className="px-2 py-1 text-xs font-semibold bg-blue-500/10 text-blue-400 rounded-full border border-blue-500/20">
-          Pay-Per-Use
+          Pre-Paid
         </span>
       </div>
 
       <div>
         {activeAddress ? (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-6">
+            <div className="flex flex-col items-end">
+              <span className="text-xs text-slate-400">Virtual Balance</span>
+              <span className="text-sm font-semibold text-emerald-400">
+                {(balance / 1000000).toFixed(2)} ALGO
+              </span>
+            </div>
+            <div className="w-px h-8 bg-slate-800"></div>
             <div className="flex flex-col items-end">
               <span className="text-xs text-slate-400">Connected Wallet</span>
               <span className="font-mono text-sm text-emerald-400">

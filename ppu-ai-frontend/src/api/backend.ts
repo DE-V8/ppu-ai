@@ -9,9 +9,21 @@ export const fetchServices = async () => {
   return data;
 };
 
-export const askAi = async (txId: string, walletAddress: string, serviceId: string, prompt: string) => {
-  const { data } = await API.post('/ai/ask', {
+export const fetchWallet = async (walletAddress: string) => {
+  const { data } = await API.get(`/wallet/${walletAddress}`);
+  return data;
+};
+
+export const depositWallet = async (txId: string, walletAddress: string) => {
+  const { data } = await API.post('/wallet/deposit', {
     txId,
+    walletAddress,
+  });
+  return data;
+};
+
+export const askAi = async (walletAddress: string, serviceId: string, prompt: string) => {
+  const { data } = await API.post('/ai/ask', {
     walletAddress,
     serviceId,
     prompt,

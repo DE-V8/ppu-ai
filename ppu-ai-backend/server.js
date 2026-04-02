@@ -16,7 +16,7 @@ connectDB();
 
 // Middleware
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
+app.use(cors({ origin: '*' }));
 app.use(express.json({ limit: '10kb' })); // Payload limit
 app.use(generalLimiter);
 

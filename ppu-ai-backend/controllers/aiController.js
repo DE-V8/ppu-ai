@@ -33,16 +33,17 @@ const askAi = async (req, res) => {
       amountMicroAlgo: service.priceInMicroAlgo
     });
 
-    // 5. Call AI
-    const completion = await groq.chat.completions.create({
+    // 5. Call Groq AI
+    const groqResponse = await groq.chat.completions.create({
       messages: [
         { role: 'system', content: service.systemPrompt },
         { role: 'user', content: prompt }
       ],
-      model: 'llama-3.1-8b-instant',
+      model: 'llama-3.3-70b-versatile',
+      max_tokens: 1024,
     });
 
-    const aiResponse = completion.choices[0]?.message?.content || "";
+    const aiResponse = groqResponse.choices[0]?.message?.content || "";
 
     // 6. Update Service Stats
     service.usageCount += 1;
@@ -62,8 +63,21 @@ const askAi = async (req, res) => {
 
   } catch (error) {
     console.error("Ask AI Error: ", error);
-    // If Groq fails, we should ideally refund the user, but for hackathon keep it simple
-    res.status(500).json({ error: 'Internal server error processing the request' });
+    
+    // Refund the user if the AI call fails
+    try {
+      const wallet = await UserWallet.findOne({ walletAddress });
+      const service = await Service.findOne({ serviceId });
+      if (wallet && service) {
+         // Auto-refund the exact amount deducted from this failed run
+         wallet.balanceMicroAlgo += service.priceInMicroAlgo;
+         await wallet.save();
+      }
+    } catch(refundErr) {
+       console.error("Refund failed:", refundErr);
+    }
+
+    res.status(500).json({ error: 'Internal server error processing the request. Your balance was refunded.' });
   }
 };
 
