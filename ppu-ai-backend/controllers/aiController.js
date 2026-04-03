@@ -30,7 +30,9 @@ const askAi = async (req, res) => {
       type: 'USAGE',
       walletAddress,
       serviceId,
-      amountMicroAlgo: service.priceInMicroAlgo
+      amountMicroAlgo: service.priceInMicroAlgo,
+      // Generate a unique dummy ID so MongoDB's unique index on txId doesn't throw E11000 for nulls
+      txId: `USAGE_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
     });
 
     // 5. Call Groq AI

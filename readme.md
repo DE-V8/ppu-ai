@@ -237,5 +237,56 @@ User pays → verified → credits added → API unlocked → credits decrease
 
 ---
 
-## Confidence
-0.99
+## 💻 React Frontend Integration Guide
+
+As a frontend developer, you can take the `ppu-ai-backend/NexusApi.tsx` wrapper and drop it directly into your React project to interact with the Pre-Paid Wallet! 
+
+Here is how you would use it inside a component:
+
+```tsx
+import React, { useState, useEffect } from 'react';
+import { useNexusWallet, useNexusAI } from './NexusApi';
+
+export default function ChatApp({ walletAddress }) {
+  const [balance, setBalance] = useState(0);
+  const [response, setResponse] = useState('');
+
+  // 1. Sync balance on load
+  useEffect(() => {
+    if (walletAddress) {
+      fetchWallet(walletAddress).then(data => setBalance(data.balance));
+    }
+  }, [walletAddress]);
+
+  // 2. Handle a Top Up
+  const handleDeposit = async () => {
+    // ... logic to trigger Pera Wallet transaction ...
+    const txId = "YOUR_PERA_TX_ID";
+    
+    // Validate with backend to assign virtual ALGO
+    const result = await depositWallet(txId, walletAddress);
+    setBalance(result.balance); // UI updates instantly!
+  };
+
+  // 3. Ask AI (Zero Wallet Pops!)
+  const handleAsk = async () => {
+    try {
+      // Direct API call! It subtracts from the virtual balance automatically.
+      const result = await askAi(walletAddress, 'code-reviewer', 'Review my code');
+      setResponse(result.data.response);
+      setBalance(result.data.remainingBalance); // Update UI
+    } catch (err) {
+      alert("Insufficient Balance or API Error!");
+    }
+  };
+
+  return (
+    <div>
+      <h2>Virtual Balance: {balance / 1000000} ALGO</h2>
+      <button onClick={handleDeposit}>Top Up 1 ALGO</button>
+      <button onClick={handleAsk}>Generate AI Code Review</button>
+      <p>AI: {response}</p>
+    </div>
+  );
+}
+```
